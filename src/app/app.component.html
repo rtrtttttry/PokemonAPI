@@ -1,0 +1,107 @@
+﻿<main class="app-shell">
+  <section class="search-panel">
+    <div class="search-card">
+      <h1>{{ title }}</h1>
+      <p>Search PokéAPI for any Pokémon by name or ID.</p>
+
+      <form class="search-form" (submit)="searchPokemon(); $event.preventDefault()">
+        <label for="pokemonName">Name or ID</label>
+        <input
+          id="pokemonName"
+          name="pokemonName"
+          type="text"
+          [(ngModel)]="pokemonName"
+          placeholder="e.g. pikachu or 25"
+          autocomplete="off"
+        />
+
+        <div class="button-row">
+          <button type="submit">Search</button>
+          <button type="button" class="secondary" (click)="clear()">Clear</button>
+        </div>
+      </form>
+
+      <div class="status-row">
+        <p class="status loading" *ngIf="loading">Loading Pokémon...</p>
+        <p class="status error" *ngIf="error">{{ error }}</p>
+      </div>
+    </div>
+
+    <div class="list-card">
+      <div class="list-header">
+        <div>
+          <h2>Pokémon List</h2>
+          <p class="list-subtitle">Click a Pokémon to load its details.</p>
+        </div>
+        <button type="button" class="secondary" (click)="loadPokemonList()">Refresh</button>
+      </div>
+
+      <div class="status-row">
+        <p class="status loading" *ngIf="listLoading">Loading Pokémon list...</p>
+        <p class="status error" *ngIf="listError">{{ listError }}</p>
+      </div>
+
+      <ul class="pokemon-list">
+        <li *ngFor="let item of pokemonList">
+          <button type="button" class="pokemon-link" (click)="selectPokemon(item.name)">
+            {{ item.name | titlecase }}
+          </button>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section *ngIf="pokemon" class="pokemon-card">
+    <header class="pokemon-header">
+      <div>
+        <h2>{{ pokemon.name | titlecase }}</h2>
+        <span class="pokemon-id">#{{ pokemon.id }}</span>
+      </div>
+      <img
+        *ngIf="pokemon.sprites.front_default"
+        [src]="pokemon.sprites.front_default"
+        [alt]="pokemon.name"
+      />
+    </header>
+
+    <div class="pokemon-meta">
+      <div>
+        <strong>Types</strong>
+        <div class="badge-group">
+          <span class="badge" *ngFor="let type of pokemon.types">{{ type.type.name }}</span>
+        </div>
+      </div>
+
+      <div>
+        <strong>Height</strong>
+        <p>{{ pokemon.height / 10 }} m</p>
+      </div>
+
+      <div>
+        <strong>Weight</strong>
+        <p>{{ pokemon.weight / 10 }} kg</p>
+      </div>
+    </div>
+
+    <section class="pokemon-details">
+      <div>
+        <h3>Abilities</h3>
+        <ul>
+          <li *ngFor="let ability of pokemon.abilities">{{ ability.ability.name }}</li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>Stats</h3>
+        <ul>
+          <li *ngFor="let stat of pokemon.stats">
+            <span>{{ formatStatName(stat.stat.name) }}</span>
+            <strong>{{ stat.base_stat }}</strong>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </section>
+</main>
+
+<router-outlet></router-outlet>
